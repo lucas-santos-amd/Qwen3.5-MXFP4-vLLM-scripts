@@ -4,12 +4,11 @@
 # (request p50 526, p99 4170, max 31407 tokens). --ignore-eos so every request
 # generates its traced response length, same sample for every run.
 # Dataset: wget https://github.com/HPMLL/BurstGPT/releases/download/v1.1/BurstGPT_without_fails_2.csv
-# Usage: bash bench_burstgpt.sh [model_path] [port] [csv_path]
+# Usage: bash bench_burstgpt.sh (dataset path: BURSTGPT_CSV in config.sh)
 set -euo pipefail
 
-MODEL_PATH="${1:-/data/models/Qwen3.5-397B-A17B-MXFP4}"
-PORT="${2:-8002}"
-DATASET_PATH="${3:-/triton_dev/kimi-k2.6/BurstGPT_without_fails_2.csv}"
+source "$(dirname -- "${BASH_SOURCE[0]}")/config.sh"
+
 OUT_DIR="results_burstgpt_$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$OUT_DIR"
 
@@ -21,7 +20,7 @@ for CONC in 16 32 64; do
         --trust-remote-code \
         --base-url="http://localhost:$PORT" \
         --dataset-name=burstgpt \
-        --dataset-path="$DATASET_PATH" \
+        --dataset-path="$BURSTGPT_CSV" \
         --num-prompts=1000 \
         --max-concurrency="$CONC" \
         --num-warmups="$CONC" \

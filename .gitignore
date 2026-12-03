@@ -1,3 +1,5 @@
 *.txt
 *.json
 __pycache__
+results_*/
+sweep_*/
